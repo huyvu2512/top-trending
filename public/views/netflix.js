@@ -281,86 +281,6 @@ export function bindNetflixContentEvents(container, onPlayMedia, handleCategoryS
     });
 }
 
-export function renderNetflixContentSkeleton(isOverview = true) {
-    return `
-        <div class="sp-main-two-col ${isOverview ? 'sp-is-overview' : 'sp-is-category'} skeleton-layout" aria-busy="true">
-            <div class="sp-popular-section">
-                <div class="sp-popular-head" style="margin-bottom: 16px;">
-                    <div class="skeleton-shimmer" style="width: 320px; height: 20px; border-radius: 4px;"></div>
-                </div>
-                <div class="sp-popular-list">
-                    ${Array.from({ length: isOverview ? 10 : 8 }).map(() => `
-                        <div class="sp-pop-item" style="pointer-events: none; border-bottom: 1px solid var(--border-subtle); padding: 12px 10px;">
-                            <span class="skeleton-shimmer" style="width: 20px; height: 16px; border-radius: 3px; flex-shrink: 0;"></span>
-                            <div class="skeleton-shimmer" style="width: 74px; height: 42px; border-radius: 6px; flex-shrink: 0;"></div>
-                            <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
-                                <div class="skeleton-shimmer" style="width: 65%; height: 14px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 40%; height: 12px; border-radius: 3px;"></div>
-                            </div>
-                            <div class="skeleton-shimmer" style="width: 90px; height: 14px; border-radius: 3px;"></div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <div class="sp-sidebar-stack">
-                <div class="sp-side-card">
-                    <div class="skeleton-shimmer" style="width: 140px; height: 16px; border-radius: 3px; margin-bottom: 12px;"></div>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        ${Array.from({ length: 5 }).map(() => `
-                            <div style="display: flex; gap: 10px; align-items: center; padding: 6px 0;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px;"></span>
-                                <div class="skeleton-shimmer" style="flex: 1; height: 14px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 50px; height: 14px; border-radius: 3px;"></div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="sp-side-card">
-                    <div class="skeleton-shimmer" style="width: 140px; height: 16px; border-radius: 3px; margin-bottom: 12px;"></div>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        ${Array.from({ length: 5 }).map(() => `
-                            <div style="display: flex; gap: 10px; align-items: center; padding: 6px 0;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px;"></span>
-                                <div class="skeleton-shimmer" style="flex: 1; height: 14px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 40px; height: 14px; border-radius: 3px;"></div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-export function renderNetflixSkeleton(container, isOverview = true) {
-    container.innerHTML = `
-        <div class="sp-dashboard-layout nf-platform-view skeleton-layout" aria-busy="true">
-            <!-- 1. Banner Skeleton -->
-            <div class="sp-header-banner">
-                <div class="sp-brand-lead">
-                    <div class="skeleton-shimmer" style="width: 420px; height: 32px; border-radius: 6px;"></div>
-                </div>
-            </div>
-
-            <!-- 2. Tabs Skeleton -->
-            <nav class="chart-navigation">
-                <div class="categories-strip">
-                    <div class="skeleton-shimmer" style="width: 84px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 118px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 136px; height: 34px; border-radius: 999px;"></div>
-                </div>
-            </nav>
-
-            <!-- 3. Main Content Skeleton -->
-            <div class="sp-main-content">
-                ${renderNetflixContentSkeleton(isOverview)}
-            </div>
-        </div>
-    `;
-}
-
 export function updateNetflixContent(container, items, onPlayMedia, state) {
     const mainContent = container.querySelector('.sp-main-content');
     if (!mainContent) return;
@@ -369,6 +289,9 @@ export function updateNetflixContent(container, items, onPlayMedia, state) {
     const isOverview = currentCategory === 'all';
 
     mainContent.innerHTML = buildNetflixContentHtml(items, isOverview, currentCategory, state);
+    mainContent.classList.remove('tt-content-enter');
+    void mainContent.offsetWidth;
+    mainContent.classList.add('tt-content-enter');
     bindNetflixContentEvents(mainContent, onPlayMedia, state.handleCategorySelect);
 }
 
@@ -401,7 +324,7 @@ export function renderNetflix(container, items, onPlayMedia, state = {}, handleC
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
-                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="header-time-skeleton skeleton-shimmer"></span>'}</strong></span>
+                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="tt-time-pending"><span class="tt-live-dot"></span>Đang đồng bộ</span>'}</strong></span>
                         </div>
                     </div>
                 </div>

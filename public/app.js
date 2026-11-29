@@ -4,10 +4,10 @@
  */
 
 import { renderOverview } from './views/overview.js';
-import { renderYouTube, renderYouTubeSkeleton, renderYouTubeContentSkeleton, updateYouTubeContent } from './views/youtube.js';
-import { renderSpotify, renderSpotifySkeleton, renderSpotifyContentSkeleton, updateSpotifyContent } from './views/spotify.js';
-import { renderGoogle, renderGoogleSkeleton, renderGoogleContentSkeleton, updateGoogleContent } from './views/google.js';
-import { renderNetflix, renderNetflixSkeleton, renderNetflixContentSkeleton, updateNetflixContent } from './views/netflix.js';
+import { renderYouTube, updateYouTubeContent } from './views/youtube.js';
+import { renderSpotify, updateSpotifyContent } from './views/spotify.js';
+import { renderGoogle, updateGoogleContent } from './views/google.js';
+import { renderNetflix, updateNetflixContent } from './views/netflix.js';
 import { formatUpdateTime } from './utils.js';
 
 // Application State Store
@@ -73,8 +73,8 @@ function updateUrl(platform) {
 // Initialize App
 async function init() {
     state.activePlatform = getPlatformFromUrl();
-    // Render khung Skeleton Shimmer ngay tức thì (0ms) để không bị màn hình đen
-    renderSkeleton();
+    renderLoadingStage(state.activePlatform);
+    topProgress.start(state.activePlatform);
     setupEvents();
     await loadMetadata();
 }
@@ -97,7 +97,7 @@ function updateHeaderTimestamp() {
     if (formatted) {
         el.textContent = formatted;
     } else {
-        el.innerHTML = '<span class="header-time-skeleton skeleton-shimmer"></span>';
+        el.innerHTML = '<span class="tt-time-pending"><span class="tt-live-dot"></span>Đang đồng bộ</span>';
     }
 }
 
@@ -324,78 +324,101 @@ async function loadPlatformData(platform) {
     return [];
 }
 
-function renderSkeleton() {
+// Top Slim Progress Bar Controller (NProgress / YouTube / Linear style)
+const PLATFORM_ACCENTS = {
+    all: { color: 'var(--brand-primary)', glow: 'var(--brand-primary-glow)' },
+    youtube: { color: '#ff0033', glow: 'rgba(255, 0, 51, 0.35)' },
+    spotify: { color: '#1db954', glow: 'rgba(29, 185, 84, 0.35)' },
+    google: { color: '#4285f4', glow: 'rgba(66, 133, 244, 0.35)' },
+    netflix: { color: '#e50914', glow: 'rgba(229, 9, 20, 0.35)' }
+};
+
+const PLATFORM_LABELS = {
+    all: 'Đang tải bảng xếp hạng...',
+    youtube: 'Đang tải dữ liệu YouTube...',
+    spotify: 'Đang tải dữ liệu Spotify...',
+    google: 'Đang tải Google Trends...',
+    netflix: 'Đang tải dữ liệu Netflix...'
+};
+
+const topProgress = (() => {
+    let trickleTimer = null;
+    let hideTimer = null;
+    let progress = 0;
+
+    const getBar = () => document.getElementById('top-progress-bar');
+
+    const applyAccent = (platform = 'all') => {
+        const bar = getBar();
+        if (!bar) return;
+        const accent = PLATFORM_ACCENTS[platform] || PLATFORM_ACCENTS.all;
+        bar.style.setProperty('--tt-progress-color', accent.color);
+        bar.style.setProperty('--tt-progress-glow', accent.glow);
+    };
+
+    const setScale = (val) => {
+        const bar = getBar();
+        if (!bar) return;
+        progress = Math.max(0, Math.min(1, val));
+        bar.style.transform = `scaleX(${progress})`;
+    };
+
+    return {
+        start(platform = state.activePlatform) {
+            const bar = getBar();
+            if (!bar) return;
+            clearInterval(trickleTimer);
+            clearTimeout(hideTimer);
+            applyAccent(platform);
+            bar.classList.add('is-active');
+            setScale(0.18);
+            trickleTimer = setInterval(() => {
+                if (progress < 0.85) {
+                    setScale(progress + (0.88 - progress) * 0.14);
+                }
+            }, 140);
+        },
+        done() {
+            const bar = getBar();
+            if (!bar) return;
+            clearInterval(trickleTimer);
+            setScale(1);
+            hideTimer = setTimeout(() => {
+                bar.classList.remove('is-active');
+                setTimeout(() => setScale(0), 220);
+            }, 160);
+        },
+        pulse(platform = state.activePlatform) {
+            this.start(platform);
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => this.done());
+            });
+        }
+    };
+})();
+
+function renderLoadingStage(platform = 'all') {
     if (!elements.viewContainer) return;
-    if (state.activePlatform === 'youtube') {
-        renderYouTubeSkeleton(elements.viewContainer, state.activeCategory === 'all');
-        return;
-    }
-    if (state.activePlatform === 'spotify') {
-        renderSpotifySkeleton(elements.viewContainer, state.activeCategory === 'all');
-        return;
-    }
-    if (state.activePlatform === 'google') {
-        renderGoogleSkeleton(elements.viewContainer, state.activeCategory === 'all');
-        return;
-    }
-    if (state.activePlatform === 'netflix') {
-        renderNetflixSkeleton(elements.viewContainer, state.activeCategory === 'all');
-        return;
-    }
-    // Overview (All) skeleton: Hero + 3 Spotlights + 4 Leaderboard Panels
+    const accent = PLATFORM_ACCENTS[platform] || PLATFORM_ACCENTS.all;
+    const label = PLATFORM_LABELS[platform] || PLATFORM_LABELS.all;
     elements.viewContainer.innerHTML = `
-        <div class="skeleton-layout" style="display: flex; flex-direction: column; gap: 28px; padding-bottom: 30px;">
-            <div style="display: flex; justify-content: flex-start; align-items: center; border-bottom: 1.5px solid var(--border-medium); padding-bottom: 14px;">
-                <div class="skeleton-shimmer" style="width: 320px; height: 26px; border-radius: 6px;"></div>
+        <div class="tt-loader-stage" role="status" aria-live="polite" style="--tt-loader-color: ${accent.color};">
+            <div class="tt-wave-loader" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
             </div>
-            <!-- Spotlight Section Skeleton -->
-            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px;">
-                <div style="background: var(--bg-surface); border: 1px solid var(--border-medium); border-radius: var(--radius-xl); min-height: 330px; padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;">
-                    <div class="skeleton-shimmer" style="width: 140px; height: 18px; border-radius: 4px;"></div>
-                    <div class="skeleton-shimmer" style="width: 80%; height: 26px; border-radius: 6px;"></div>
-                    <div class="skeleton-shimmer" style="width: 40%; height: 14px; border-radius: 4px;"></div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 12px; justify-content: space-between;">
-                    ${Array.from({ length: 3 }).map(() => `
-                        <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; align-items: center; gap: 14px; flex: 1;">
-                            <div class="skeleton-shimmer" style="width: 56px; height: 56px; border-radius: 8px; flex-shrink: 0;"></div>
-                            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-                                <div class="skeleton-shimmer" style="width: 90px; height: 12px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 80%; height: 16px; border-radius: 4px;"></div>
-                                <div class="skeleton-shimmer" style="width: 50%; height: 12px; border-radius: 3px;"></div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-            <!-- 2x2 Grid Skeleton -->
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 10px;">
-                ${Array.from({ length: 4 }).map(() => `
-                    <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column;">
-                        <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
-                            <div class="skeleton-shimmer" style="width: 140px; height: 18px; border-radius: 4px;"></div>
-                            <div class="skeleton-shimmer" style="width: 60px; height: 16px; border-radius: 10px;"></div>
-                        </div>
-                        <div style="padding: 8px; display: flex; flex-direction: column; gap: 6px;">
-                            ${Array.from({ length: 6 }).map(() => `
-                                <div style="display: flex; align-items: center; gap: 12px; padding: 6px;">
-                                    <div class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 4px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 48px; height: 32px; border-radius: 4px;"></div>
-                                    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
-                                        <div class="skeleton-shimmer" style="width: 85%; height: 13px; border-radius: 3px;"></div>
-                                        <div class="skeleton-shimmer" style="width: 45%; height: 10px; border-radius: 3px;"></div>
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `).join('')}
-            </div>
+            <p class="tt-loader-text">${label}</p>
         </div>
     `;
 }
 
-// Chuyển đổi nền tảng mượt mà với hiệu ứng Skeleton Shimmer tự nhiên (tránh chớp giật 1 frame)
+function hasCachedPlatformData(platform) {
+    if (platform === 'all') {
+        return ALL_PLATFORMS.some(p => Array.isArray(state.data?.rankings?.[p]) && state.data.rankings[p].length > 0);
+    }
+    return Array.isArray(state.data?.rankings?.[platform]) && state.data.rankings[platform].length > 0;
+}
+
+// Chuyển đổi nền tảng mượt mà: tức thì nếu đã có dữ liệu trong RAM, chỉ hiện loader khi cần fetch mạng
 async function switchPlatform(platform) {
     if (!platform) return;
     state.activePlatform = platform;
@@ -406,37 +429,38 @@ async function switchPlatform(platform) {
     const mw = document.querySelector('.main-wrapper');
     if (mw) mw.scrollTop = 0;
 
-    // Hiển thị khung Skeleton trước
-    renderSkeleton();
+    if (hasCachedPlatformData(platform)) {
+        topProgress.pulse(platform);
+        renderCurrentView();
+        return;
+    }
 
-    const start = Date.now();
+    topProgress.start(platform);
+    renderLoadingStage(platform);
+
     if (platform === 'all') {
-        const list = ['youtube', 'spotify', 'google', 'netflix'];
-        await Promise.all(list.map(p => loadPlatformData(p)));
+        await Promise.all(ALL_PLATFORMS.map(p => loadPlatformData(p)));
     } else {
         await loadPlatformData(platform);
     }
 
-    // Giữ Skeleton tối thiểu 220ms để hiệu ứng Shimmer lướt qua mượt mà, không bị flash 1-frame
-    const elapsed = Date.now() - start;
-    const remaining = Math.max(0, 220 - elapsed);
-    if (remaining > 0) {
-        await new Promise(r => setTimeout(r, remaining));
-    }
-
+    topProgress.done();
     renderCurrentView();
 }
 
 // Fetch Ranking Data per Platform (Vietnam Focus)
 async function fetchRankingData() {
-    renderSkeleton();
     const platform = state.activePlatform;
-    if (platform === 'all') {
-        const list = ['youtube', 'spotify', 'google', 'netflix'];
-        await Promise.all(list.map(p => loadPlatformData(p)));
-    } else {
-        await loadPlatformData(platform);
+    if (!hasCachedPlatformData(platform)) {
+        topProgress.start(platform);
+        renderLoadingStage(platform);
+        if (platform === 'all') {
+            await Promise.all(ALL_PLATFORMS.map(p => loadPlatformData(p)));
+        } else {
+            await loadPlatformData(platform);
+        }
     }
+    topProgress.done();
     renderCurrentView();
 }
 
@@ -541,81 +565,34 @@ function renderCurrentView() {
     renderFn(elements.viewContainer, items, playMedia, state, handleCategorySelect);
 }
 
-// Xử lý chuyển tab chuyên mục mượt mà (không phá hủy thanh tab / banner, dùng content-skeleton)
+// Xử lý chuyển tab chuyên mục tức thì kèm hiệu ứng cross-fade mượt mà
 function handleCategorySelect(newCategory) {
     if (state.activeCategory === newCategory) return;
     state.activeCategory = newCategory;
+    topProgress.pulse(state.activePlatform);
+
+    const updateTabUI = (dashboardSelector, contentSelector, updater) => {
+        const dashboard = elements.viewContainer.querySelector(dashboardSelector);
+        const mainContent = elements.viewContainer.querySelector(contentSelector);
+        if (!dashboard || !mainContent) return false;
+
+        dashboard.querySelectorAll('.cat-pill').forEach(pill => {
+            pill.classList.toggle('active', pill.getAttribute('data-cat') === newCategory);
+        });
+
+        const newItems = getFilteredItems();
+        updater(elements.viewContainer, newItems, playMedia, state);
+        return true;
+    };
 
     if (state.activePlatform === 'youtube') {
-        const dashboard = elements.viewContainer.querySelector('.yt-dashboard-layout');
-        const mainContent = elements.viewContainer.querySelector('.yt-main-content');
-        if (dashboard && mainContent) {
-            // 1. Cập nhật ngay lập tức active pill trên DOM hiện tại (không phá hủy thanh tab, không giật)
-            dashboard.querySelectorAll('.cat-pill').forEach(pill => {
-                pill.classList.toggle('active', pill.getAttribute('data-cat') === newCategory);
-            });
-
-            // 2. Chèn Skeleton Shimmer vào vùng nội dung chính
-            mainContent.innerHTML = renderYouTubeContentSkeleton(newCategory === 'all');
-
-            // 3. Chuyển mượt sang nội dung sau 200ms để hiệu ứng skeleton hiển thị tự nhiên
-            setTimeout(() => {
-                const newItems = getFilteredItems();
-                updateYouTubeContent(elements.viewContainer, newItems, playMedia, state);
-            }, 200);
-            return;
-        }
+        if (updateTabUI('.yt-dashboard-layout', '.yt-main-content', updateYouTubeContent)) return;
     } else if (state.activePlatform === 'spotify') {
-        const dashboard = elements.viewContainer.querySelector('.sp-dashboard-layout');
-        const mainContent = elements.viewContainer.querySelector('.sp-main-content');
-        if (dashboard && mainContent) {
-            // 1. Cập nhật ngay lập tức active pill trên DOM hiện tại (không phá hủy thanh tab, không giật)
-            dashboard.querySelectorAll('.cat-pill').forEach(pill => {
-                pill.classList.toggle('active', pill.getAttribute('data-cat') === newCategory);
-            });
-
-            // 2. Chèn Skeleton Shimmer vào vùng nội dung chính
-            mainContent.innerHTML = renderSpotifyContentSkeleton(newCategory === 'all');
-
-            // 3. Chuyển mượt sang nội dung sau 200ms để hiệu ứng skeleton hiển thị tự nhiên
-            setTimeout(() => {
-                const newItems = getFilteredItems();
-                updateSpotifyContent(elements.viewContainer, newItems, playMedia, state);
-            }, 200);
-            return;
-        }
+        if (updateTabUI('.sp-dashboard-layout', '.sp-main-content', updateSpotifyContent)) return;
     } else if (state.activePlatform === 'google') {
-        const dashboard = elements.viewContainer.querySelector('.sp-dashboard-layout');
-        const mainContent = elements.viewContainer.querySelector('.sp-main-content');
-        if (dashboard && mainContent) {
-            dashboard.querySelectorAll('.cat-pill').forEach(pill => {
-                pill.classList.toggle('active', pill.getAttribute('data-cat') === newCategory);
-            });
-
-            mainContent.innerHTML = renderGoogleContentSkeleton(newCategory === 'all');
-
-            setTimeout(() => {
-                const newItems = getFilteredItems();
-                updateGoogleContent(elements.viewContainer, newItems, playMedia, state);
-            }, 200);
-            return;
-        }
+        if (updateTabUI('.sp-dashboard-layout', '.sp-main-content', updateGoogleContent)) return;
     } else if (state.activePlatform === 'netflix') {
-        const dashboard = elements.viewContainer.querySelector('.sp-dashboard-layout');
-        const mainContent = elements.viewContainer.querySelector('.sp-main-content');
-        if (dashboard && mainContent) {
-            dashboard.querySelectorAll('.cat-pill').forEach(pill => {
-                pill.classList.toggle('active', pill.getAttribute('data-cat') === newCategory);
-            });
-
-            mainContent.innerHTML = renderNetflixContentSkeleton(newCategory === 'all');
-
-            setTimeout(() => {
-                const newItems = getFilteredItems();
-                updateNetflixContent(elements.viewContainer, newItems, playMedia, state);
-            }, 200);
-            return;
-        }
+        if (updateTabUI('.sp-dashboard-layout', '.sp-main-content', updateNetflixContent)) return;
     }
 
     renderCurrentView();

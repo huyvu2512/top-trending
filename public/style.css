@@ -337,14 +337,33 @@ button {
     margin-left: 2px;
 }
 
-.header-time-skeleton {
+.tt-time-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.tt-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand-primary);
     display: inline-block;
-    width: 95px;
-    height: 12px;
-    vertical-align: middle;
-    border-radius: 4px;
-    margin-left: 2px;
-    margin-bottom: 2px;
+    animation: ttLivePulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes ttLivePulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.35;
+        transform: scale(0.75);
+    }
 }
 
 .updated-badge-icon {
@@ -5725,51 +5744,122 @@ button {
 }
 
 /* ==========================================================================
-   SKELETON LOADING ANIMATION (PREMIUM SHIMMER)
+   TOP SLIM PROGRESS BAR & KINETIC LOADER STAGE
    ========================================================================== */
 
-@keyframes skeleton-shimmer {
-    0% {
-        background-position: 200% 0;
-    }
-
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-.skeleton-shimmer {
-    background: linear-gradient(90deg,
-            rgba(255, 255, 255, 0.03) 0%,
-            rgba(255, 255, 255, 0.10) 50%,
-            rgba(255, 255, 255, 0.03) 100%);
-    background-size: 200% 100%;
-    animation: skeleton-shimmer 1.5s ease-in-out infinite;
-    border-radius: var(--radius-sm);
-    display: inline-block;
-}
-
-[data-theme="light"] .skeleton-shimmer {
-    background: linear-gradient(90deg,
-            rgba(0, 0, 0, 0.04) 0%,
-            rgba(0, 0, 0, 0.11) 50%,
-            rgba(0, 0, 0, 0.04) 100%);
-    background-size: 200% 100%;
-}
-
-.skeleton-layout {
+.tt-top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 9999;
     pointer-events: none;
-    user-select: none;
-    animation: skeletonFadeIn 0.18s ease-out;
+    background: var(--tt-progress-color, var(--brand-primary));
+    box-shadow: 0 0 10px var(--tt-progress-glow, var(--brand-primary-glow));
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    will-change: transform, opacity;
 }
 
-@keyframes skeletonFadeIn {
-    from {
-        opacity: 0.6;
-    }
+.tt-top-progress.is-active {
+    opacity: 1;
+}
 
+.tt-loader-stage {
+    min-height: clamp(300px, 56vh, 520px);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px 16px;
+    user-select: none;
+    animation: ttLoaderFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ttLoaderFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
     to {
         opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tt-wave-loader {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+}
+
+.tt-wave-loader span {
+    width: 4px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--tt-loader-color, var(--brand-primary));
+    transform-origin: center center;
+    animation: ttWaveBar 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform, opacity;
+}
+
+.tt-wave-loader span:nth-child(1) { animation-delay: -0.40s; }
+.tt-wave-loader span:nth-child(2) { animation-delay: -0.30s; }
+.tt-wave-loader span:nth-child(3) { animation-delay: -0.20s; }
+.tt-wave-loader span:nth-child(4) { animation-delay: -0.10s; }
+.tt-wave-loader span:nth-child(5) { animation-delay:  0.00s; }
+
+@keyframes ttWaveBar {
+    0%, 100% {
+        transform: scaleY(0.75);
+        opacity: 0.32;
+    }
+    50% {
+        transform: scaleY(2.6);
+        opacity: 1;
+    }
+}
+
+.tt-loader-text {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.tt-content-enter {
+    animation: ttViewEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ttViewEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tt-wave-loader span,
+    .tt-live-dot,
+    .tt-loader-stage,
+    .tt-content-enter {
+        animation: none !important;
+    }
+    .tt-top-progress {
+        transition: none !important;
     }
 }
 
@@ -6947,19 +7037,4 @@ button {
 .sp-pop-item:hover .nf-n-badge svg,
 .sp-rec-item:hover .nf-n-badge svg {
     transform: scale(1.08);
-}
-
-/* ==========================================================================
-   GLOBAL LOADING & SKELETON EFFECTS
-   ========================================================================== */
-
-.skeleton-shimmer {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0.05) 75%) !important;
-    background-size: 200% 100% !important;
-    animation: skeleton-shimmer 1.4s ease-in-out infinite !important;
-}
-
-[data-theme="light"] .skeleton-shimmer {
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 25%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.05) 75%) !important;
-    background-size: 200% 100% !important;
 }

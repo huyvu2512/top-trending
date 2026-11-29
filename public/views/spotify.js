@@ -716,107 +716,6 @@ export function bindSpotifyContentEvents(container, onPlayMedia) {
 }
 
 /**
- * Hiệu ứng Skeleton Loading cho nội dung chính của Spotify (không phá hủy banner & tabs)
- */
-export function renderSpotifyContentSkeleton(isOverview = true) {
-    return `
-        <!-- 1. Main 2-Col Skeleton -->
-        <div class="sp-main-two-col ${isOverview ? 'sp-is-overview' : 'sp-is-category'} skeleton-layout" aria-busy="true">
-            <div class="sp-popular-section">
-                <div class="sp-popular-head" style="margin-bottom: 16px;">
-                    <div class="skeleton-shimmer" style="width: 300px; height: 20px; border-radius: 4px;"></div>
-                </div>
-                <div class="sp-popular-list">
-                    ${Array.from({ length: isOverview ? 12 : 8 }).map(() => `
-                        <div class="sp-pop-item" style="pointer-events: none; border-bottom: 1px solid var(--border-subtle); padding: 12px 10px;">
-                            <span class="skeleton-shimmer" style="width: 20px; height: 16px; border-radius: 3px; flex-shrink: 0;"></span>
-                            <div class="skeleton-shimmer" style="width: 48px; height: 48px; border-radius: 6px; flex-shrink: 0;"></div>
-                            <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
-                                <div class="skeleton-shimmer" style="width: 70%; height: 14px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 45%; height: 12px; border-radius: 3px;"></div>
-                            </div>
-                            <div class="skeleton-shimmer" style="width: 80px; height: 14px; border-radius: 3px;"></div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <div class="sp-sidebar-stack">
-                <div class="sp-side-card">
-                    <div class="sp-side-head">
-                        <div class="skeleton-shimmer" style="width: 130px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="sp-side-list" style="gap: 8px;">
-                        ${Array.from({ length: 5 }).map(() => `
-                            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px;"></span>
-                                <div class="skeleton-shimmer" style="width: 32px; height: 32px; border-radius: 50%;"></div>
-                                <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-                                    <div class="skeleton-shimmer" style="width: 110px; height: 12px; border-radius: 2px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 140px; height: 10px; border-radius: 2px;"></div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="sp-side-card">
-                    <div class="sp-side-head">
-                        <div class="skeleton-shimmer" style="width: 130px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="sp-side-list" style="gap: 8px;">
-                        ${Array.from({ length: 5 }).map(() => `
-                            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 8px;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px;"></span>
-                                <div class="skeleton-shimmer" style="width: 32px; height: 32px; border-radius: 50%;"></div>
-                                <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-                                    <div class="skeleton-shimmer" style="width: 110px; height: 12px; border-radius: 2px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 140px; height: 10px; border-radius: 2px;"></div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="sp-side-card">
-                    <div class="sp-side-head">
-                        <div class="skeleton-shimmer" style="width: 140px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="sp-keywords-cloud" style="gap: 10px 12px; padding: 12px 0;">
-                        ${[85, 95, 65, 110, 75, 120, 85, 90, 70, 105, 60, 95, 115, 70, 85].map(w => `
-                            <div class="skeleton-shimmer" style="width: ${w}px; height: 22px; border-radius: 4px;"></div>
-                        `).join('')}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        ${isOverview ? `
-            <div class="sp-records-container skeleton-layout" style="margin-top: 24px;" aria-busy="true">
-                <div class="skeleton-shimmer" style="width: 240px; height: 28px; border-radius: 4px; margin-bottom: 16px;"></div>
-                <div class="sp-records-2col-grid">
-                    ${Array.from({ length: 6 }).map(() => `
-                        <div class="sp-record-card" style="padding: 16px;">
-                            <div class="skeleton-shimmer" style="width: 150px; height: 18px; border-radius: 3px; margin-bottom: 12px;"></div>
-                            <div style="display: flex; flex-direction: column; gap: 10px;">
-                                ${Array.from({ length: 3 }).map(() => `
-                                    <div style="display: flex; gap: 10px; align-items: center;">
-                                        <div class="skeleton-shimmer" style="width: 44px; height: 44px; border-radius: 4px; flex-shrink: 0;"></div>
-                                        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-                                            <div class="skeleton-shimmer" style="width: 88%; height: 13px; border-radius: 2px;"></div>
-                                            <div class="skeleton-shimmer" style="width: 50%; height: 11px; border-radius: 2px;"></div>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        ` : ''}
-    `;
-}
-
 /**
  * Cập nhật nội dung Spotify mượt mà khi chuyển category tab (không re-render toàn bộ DOM)
  */
@@ -855,7 +754,7 @@ export function renderSpotify(container, items, onPlayMedia, state = {}, onSelec
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
-                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="header-time-skeleton skeleton-shimmer"></span>'}</strong></span>
+                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="tt-time-pending"><span class="tt-live-dot"></span>Đang đồng bộ</span>'}</strong></span>
                         </div>
                     </div>
                 </div>
@@ -891,38 +790,4 @@ export function renderSpotify(container, items, onPlayMedia, state = {}, onSelec
     });
 
     bindSpotifyContentEvents(container, onPlayMedia);
-}
-
-/**
- * Hiệu ứng Skeleton Loading cho toàn bộ Spotify view (dùng khi chuyển giữa các nền tảng)
- */
-export function renderSpotifySkeleton(container, isOverview = true) {
-    if (!container) return;
-    container.innerHTML = `
-        <div class="sp-dashboard-layout skeleton-layout" aria-busy="true">
-            <!-- 1. Banner Skeleton -->
-            <div class="sp-header-banner">
-                <div class="sp-brand-lead">
-                    <div class="skeleton-shimmer" style="width: 420px; height: 32px; border-radius: 6px;"></div>
-                </div>
-            </div>
-
-            <!-- 2. Tabs Skeleton -->
-            <nav class="chart-navigation">
-                <div class="categories-strip">
-                    <div class="skeleton-shimmer" style="width: 84px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 118px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 136px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 116px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 122px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 124px; height: 34px; border-radius: 999px;"></div>
-                </div>
-            </nav>
-
-            <!-- 3. Main Content Skeleton -->
-            <div class="sp-main-content">
-                ${renderSpotifyContentSkeleton(isOverview)}
-            </div>
-        </div>
-    `;
 }

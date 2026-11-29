@@ -727,119 +727,6 @@ export function bindYouTubeContentEvents(container, onPlayMedia) {
 }
 
 /**
- * Hiệu ứng Skeleton Loading cho nội dung chính của YouTube (không phá hủy tiêu đề & tabs)
- */
-export function renderYouTubeContentSkeleton(isOverview = true) {
-    return `
-        <!-- 1. Main 2-Col Skeleton -->
-        <div class="yt-main-two-col ${isOverview ? 'yt-is-overview' : 'yt-is-category'} skeleton-layout" aria-busy="true">
-            <!-- Cột trái: Popular video rows skeleton -->
-            <div class="yt-popular-section">
-                <div class="yt-popular-head" style="margin-bottom: 16px;">
-                    <div class="skeleton-shimmer" style="width: 280px; height: 20px; border-radius: 4px;"></div>
-                </div>
-                <div class="yt-popular-list">
-                    ${Array.from({ length: 8 }).map(() => `
-                        <div class="yt-pop-item" style="pointer-events: none; border-bottom: 1px solid var(--border-subtle);">
-                            <span class="skeleton-shimmer" style="width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0;"></span>
-                            <div class="yt-pop-thumb-box skeleton-shimmer" style="border: none;"></div>
-                            <div class="yt-pop-details" style="gap: 8px;">
-                                <div class="skeleton-shimmer" style="width: 85%; height: 14px; border-radius: 3px;"></div>
-                                <div class="skeleton-shimmer" style="width: 55%; height: 12px; border-radius: 3px;"></div>
-                                <div class="yt-pop-channel-row" style="gap: 8px;">
-                                    <div class="skeleton-shimmer" style="width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;"></div>
-                                    <div class="skeleton-shimmer" style="width: 110px; height: 12px; border-radius: 3px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 65px; height: 12px; border-radius: 3px;"></div>
-                                </div>
-                                <div class="yt-pop-metrics-row" style="gap: 12px;">
-                                    <div class="skeleton-shimmer" style="width: 52px; height: 11px; border-radius: 2px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 48px; height: 11px; border-radius: 2px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 48px; height: 11px; border-radius: 2px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 62px; height: 11px; border-radius: 2px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <!-- Cột phải: 3 Widgets Skeleton -->
-            <div class="yt-sidebar-stack">
-                <div class="yt-side-card">
-                    <div class="yt-side-head">
-                        <div class="skeleton-shimmer" style="width: 130px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="yt-side-list" style="gap: 8px;">
-                        ${Array.from({ length: 5 }).map(() => `
-                            <div class="yt-channel-row-item" style="pointer-events: none; border-bottom: 1px solid var(--border-subtle); padding: 7px 8px;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0;"></span>
-                                <div class="skeleton-shimmer" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;"></div>
-                                <div class="yt-side-channel-info" style="gap: 6px;">
-                                    <div class="skeleton-shimmer" style="width: 120px; height: 13px; border-radius: 3px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 170px; height: 10px; border-radius: 2px;"></div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="yt-side-card">
-                    <div class="yt-side-head">
-                        <div class="skeleton-shimmer" style="width: 120px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="yt-side-list" style="gap: 8px;">
-                        ${Array.from({ length: 6 }).map(() => `
-                            <div class="yt-channel-row-item" style="pointer-events: none; border-bottom: 1px solid var(--border-subtle); padding: 7px 8px;">
-                                <span class="skeleton-shimmer" style="width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0;"></span>
-                                <div class="skeleton-shimmer" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;"></div>
-                                <div class="yt-side-channel-info" style="gap: 6px;">
-                                    <div class="skeleton-shimmer" style="width: 110px; height: 13px; border-radius: 3px;"></div>
-                                    <div class="skeleton-shimmer" style="width: 140px; height: 10px; border-radius: 2px;"></div>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-
-                <div class="yt-side-card">
-                    <div class="yt-side-head">
-                        <div class="skeleton-shimmer" style="width: 140px; height: 16px; border-radius: 3px;"></div>
-                    </div>
-                    <div class="yt-keywords-cloud" style="gap: 10px 12px; padding: 12px 0;">
-                        ${[85, 95, 65, 110, 75, 120, 85, 90, 70, 105, 60, 95, 115, 70, 85].map(w => `
-                            <div class="skeleton-shimmer" style="width: ${w}px; height: 22px; border-radius: 4px;"></div>
-                        `).join('')}
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        ${isOverview ? `
-            <div class="yt-records-container skeleton-layout" style="margin-top: 24px;" aria-busy="true">
-                <div class="skeleton-shimmer" style="width: 240px; height: 28px; border-radius: 4px; margin-bottom: 16px;"></div>
-                <div class="yt-records-2col-grid">
-                    ${Array.from({ length: 6 }).map(() => `
-                        <div class="yt-record-card" style="padding: 16px;">
-                            <div class="skeleton-shimmer" style="width: 150px; height: 18px; border-radius: 3px; margin-bottom: 12px;"></div>
-                            <div style="display: flex; flex-direction: column; gap: 10px;">
-                                ${Array.from({ length: 3 }).map(() => `
-                                    <div style="display: flex; gap: 10px; align-items: center;">
-                                        <div class="skeleton-shimmer" style="width: 80px; height: 46px; border-radius: 4px; flex-shrink: 0;"></div>
-                                        <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
-                                            <div class="skeleton-shimmer" style="width: 88%; height: 13px; border-radius: 2px;"></div>
-                                            <div class="skeleton-shimmer" style="width: 50%; height: 11px; border-radius: 2px;"></div>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        ` : ''}
-    `;
-}
-
 /**
  * Cập nhật nội dung YouTube mượt mà khi đổi tab danh mục (không re-render toàn bộ DOM)
  */
@@ -878,7 +765,7 @@ export function renderYouTube(container, items, onPlayMedia, state = {}, onSelec
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
-                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="header-time-skeleton skeleton-shimmer"></span>'}</strong></span>
+                            <span>Cập nhật: <strong>${updatedTimeStr || '<span class="tt-time-pending"><span class="tt-live-dot"></span>Đang đồng bộ</span>'}</strong></span>
                         </div>
                     </div>
                 </div>
@@ -914,39 +801,4 @@ export function renderYouTube(container, items, onPlayMedia, state = {}, onSelec
     });
 
     bindYouTubeContentEvents(container, onPlayMedia);
-}
-
-/**
- * Hiệu ứng Skeleton Loading cho toàn bộ YouTube view (dùng khi chuyển giữa các nền tảng)
- */
-export function renderYouTubeSkeleton(container, isOverview = true) {
-    if (!container) return;
-    container.innerHTML = `
-        <div class="yt-dashboard-layout skeleton-layout" aria-busy="true">
-            <!-- 1. Banner Skeleton -->
-            <div class="yt-header-banner">
-                <div class="yt-brand-lead">
-                    <div class="skeleton-shimmer" style="width: 420px; height: 32px; border-radius: 6px;"></div>
-                </div>
-            </div>
-
-            <!-- 2. Tabs Skeleton -->
-            <nav class="chart-navigation">
-                <div class="categories-strip">
-                    <div class="skeleton-shimmer" style="width: 84px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 78px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 76px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 72px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 66px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 78px; height: 34px; border-radius: 999px;"></div>
-                    <div class="skeleton-shimmer" style="width: 70px; height: 34px; border-radius: 999px;"></div>
-                </div>
-            </nav>
-
-            <!-- 3. Main Content Skeleton -->
-            <div class="yt-main-content">
-                ${renderYouTubeContentSkeleton(isOverview)}
-            </div>
-        </div>
-    `;
 }
