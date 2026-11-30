@@ -5744,29 +5744,8 @@ button {
 }
 
 /* ==========================================================================
-   TOP SLIM PROGRESS BAR & KINETIC LOADER STAGE
+   KINETIC LOADER STAGE
    ========================================================================== */
-
-.tt-top-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2.5px;
-    z-index: 9999;
-    pointer-events: none;
-    background: var(--tt-progress-color, var(--brand-primary));
-    box-shadow: 0 0 10px var(--tt-progress-glow, var(--brand-primary-glow));
-    transform-origin: left center;
-    transform: scaleX(0);
-    opacity: 0;
-    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
-    will-change: transform, opacity;
-}
-
-.tt-top-progress.is-active {
-    opacity: 1;
-}
 
 .tt-loader-stage {
     min-height: clamp(300px, 56vh, 520px);
@@ -5857,9 +5836,6 @@ button {
     .tt-loader-stage,
     .tt-content-enter {
         animation: none !important;
-    }
-    .tt-top-progress {
-        transition: none !important;
     }
 }
 

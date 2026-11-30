@@ -74,7 +74,6 @@ function updateUrl(platform) {
 async function init() {
     state.activePlatform = getPlatformFromUrl();
     renderLoadingStage(state.activePlatform);
-    topProgress.start(state.activePlatform);
     setupEvents();
     await loadMetadata();
 }
@@ -324,13 +323,12 @@ async function loadPlatformData(platform) {
     return [];
 }
 
-// Top Slim Progress Bar Controller (NProgress / YouTube / Linear style)
 const PLATFORM_ACCENTS = {
-    all: { color: 'var(--brand-primary)', glow: 'var(--brand-primary-glow)' },
-    youtube: { color: '#ff0033', glow: 'rgba(255, 0, 51, 0.35)' },
-    spotify: { color: '#1db954', glow: 'rgba(29, 185, 84, 0.35)' },
-    google: { color: '#4285f4', glow: 'rgba(66, 133, 244, 0.35)' },
-    netflix: { color: '#e50914', glow: 'rgba(229, 9, 20, 0.35)' }
+    all: { color: 'var(--brand-primary)' },
+    youtube: { color: '#ff0033' },
+    spotify: { color: '#1db954' },
+    google: { color: '#4285f4' },
+    netflix: { color: '#e50914' }
 };
 
 const PLATFORM_LABELS = {
@@ -340,62 +338,6 @@ const PLATFORM_LABELS = {
     google: 'Đang tải Google Trends...',
     netflix: 'Đang tải dữ liệu Netflix...'
 };
-
-const topProgress = (() => {
-    let trickleTimer = null;
-    let hideTimer = null;
-    let progress = 0;
-
-    const getBar = () => document.getElementById('top-progress-bar');
-
-    const applyAccent = (platform = 'all') => {
-        const bar = getBar();
-        if (!bar) return;
-        const accent = PLATFORM_ACCENTS[platform] || PLATFORM_ACCENTS.all;
-        bar.style.setProperty('--tt-progress-color', accent.color);
-        bar.style.setProperty('--tt-progress-glow', accent.glow);
-    };
-
-    const setScale = (val) => {
-        const bar = getBar();
-        if (!bar) return;
-        progress = Math.max(0, Math.min(1, val));
-        bar.style.transform = `scaleX(${progress})`;
-    };
-
-    return {
-        start(platform = state.activePlatform) {
-            const bar = getBar();
-            if (!bar) return;
-            clearInterval(trickleTimer);
-            clearTimeout(hideTimer);
-            applyAccent(platform);
-            bar.classList.add('is-active');
-            setScale(0.18);
-            trickleTimer = setInterval(() => {
-                if (progress < 0.85) {
-                    setScale(progress + (0.88 - progress) * 0.14);
-                }
-            }, 140);
-        },
-        done() {
-            const bar = getBar();
-            if (!bar) return;
-            clearInterval(trickleTimer);
-            setScale(1);
-            hideTimer = setTimeout(() => {
-                bar.classList.remove('is-active');
-                setTimeout(() => setScale(0), 220);
-            }, 160);
-        },
-        pulse(platform = state.activePlatform) {
-            this.start(platform);
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => this.done());
-            });
-        }
-    };
-})();
 
 function renderLoadingStage(platform = 'all') {
     if (!elements.viewContainer) return;
@@ -430,12 +372,10 @@ async function switchPlatform(platform) {
     if (mw) mw.scrollTop = 0;
 
     if (hasCachedPlatformData(platform)) {
-        topProgress.pulse(platform);
         renderCurrentView();
         return;
     }
 
-    topProgress.start(platform);
     renderLoadingStage(platform);
 
     if (platform === 'all') {
@@ -444,7 +384,6 @@ async function switchPlatform(platform) {
         await loadPlatformData(platform);
     }
 
-    topProgress.done();
     renderCurrentView();
 }
 
@@ -452,7 +391,6 @@ async function switchPlatform(platform) {
 async function fetchRankingData() {
     const platform = state.activePlatform;
     if (!hasCachedPlatformData(platform)) {
-        topProgress.start(platform);
         renderLoadingStage(platform);
         if (platform === 'all') {
             await Promise.all(ALL_PLATFORMS.map(p => loadPlatformData(p)));
@@ -460,7 +398,6 @@ async function fetchRankingData() {
             await loadPlatformData(platform);
         }
     }
-    topProgress.done();
     renderCurrentView();
 }
 
@@ -569,7 +506,6 @@ function renderCurrentView() {
 function handleCategorySelect(newCategory) {
     if (state.activeCategory === newCategory) return;
     state.activeCategory = newCategory;
-    topProgress.pulse(state.activePlatform);
 
     const updateTabUI = (dashboardSelector, contentSelector, updater) => {
         const dashboard = elements.viewContainer.querySelector(dashboardSelector);
